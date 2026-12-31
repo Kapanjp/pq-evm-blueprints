@@ -1,0 +1,63 @@
+{
+  "attribution": {
+    "wallet": "0x3df14403292b97e32bf09fba55b6d9096d1fafd9",
+    "contributions": "Statement, proof and submission written with Muse Spark, delegated by account holder. Pinned EthLib definitions are upstream.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "claim": "At EthLib@ffee2219818fbdc0d74e95989ac0fa97f3c796eb, priceSetKey (the EIP-8141 set-key pricing step) has an exact two-pool frontier, quantified over all forks, states, frame environments, frame indices, state-gas pools, frame transaction states, warm sets, key checks, word lists, payments, budget increments, verifiers and keys. Success is upward-closed in both pools with exact shift: if pricing writes some (paid, words), then adding a to the check execution gas and b to the state-gas pool writes exactly the same words with the same recorded slots, plan gasLeft raised by exactly a, and the payment's gasLeft and pool raised by exactly a and b while refund and frame transaction state are unchanged. Every halt burns the whole budget (plan gasLeft = 0) and records exactly the check slots followed by a prefix of the word slots, of some length k at most the word count. The install gate is exact: below SETSELFDELEGATE_WRITE_GAS execution gas or below nonceStateGas + AUTH_BASE_STATE_GAS state gas on a first installation (empty code hash), and below 0 otherwise, the plan is exactly the check slots, zero gas and no writes. The priced words are pinned down: keyWords has length 3 exactly when 43 < key.size and 2 otherwise, with slots KEY_SLOT, KEY_SLOT+1 and, in the long case, KEY_SLOT+2 (big-endian).",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/pricesetkey-twopool-frontier.json",
+    "kind": "formal",
+    "reproduce": "Locally at EthLib@ffee2219818fbdc0d74e95989ac0fa97f3c796eb with the warm build: PATH=$HOME/workspace/pnp-ethpq/lean-toolchain/bin:$PATH lake env lean source.lean inside the EthLib checkout; exit 0, no errors or warnings. Checker gate and axiom results recorded in internal-proof.md of the candidate package. Parent must run hosted pnp check / canonical measurement and repeat fresh dedup immediately before any claim."
+  },
+  "kind": "lemma",
+  "limitations": "Scope is the priceSetKey pricing step for an arbitrary word list, not prepareSetKey proof checking, not executeSetKey frame execution, and not the success gas-sum identity (open #6950) or prepare frontier (open #6949). Upward closure is stated as exact shift from a successful budget, not as a closed-form minimum budget: the per-word state-gas refill credit depends on slot ownership in the frame transaction state, so no pool minimum independent of that state is claimed. Halt prefix length k is existential, not identified with the first failing word index. Key length is not assumed 32..64 for the keyWords census; the 43/44 threshold is stated for every key.",
+  "novelty": "Fresh GitHub PR title searches 2026-12-31 (priceSetKey, executeSetKey, set-key) in MuncleUscles/pq-evm-blueprints: priceSetKey 1 hit, open #6950 set-key price sequence exact (success records every word slot, gas charged is the sum of pinned SSTORE costs at entry state); executeSetKey 0 hits; set-key nearest open #6949 prepare exact frontier (size gate, proofs before pricing, writes imply exact key words), #6807 dormant third-slot classes, #6779 prepareSetKey joint-budget read trace, #6915 state-gas refill credit frontier. None states two-pool upward closure of priceSetKey with exact shift of both pools and unchanged refund/frame state, the halt burns-all-gas exact prefix record, or the install-gate exact plan. Upstream EthLib Proofs/Transactions/SetKey.lean proves storeKey/executeSetKey preservation and failure/payer facts, not this pricing frontier. Routine-companion risk relative to #6950/#6779 is acknowledged and accepted in volume mode; parent must repeat dedup immediately before submitting.",
+  "prior_art": [
+    {
+      "reference": "pq-evm-blueprints #6950 open",
+      "relationship": "Set-key price sequence success gas-sum and slot record; this bundle adds two-pool upward closure with exact shift, halt prefix/burn and install gate, and does not restate the gas sum."
+    },
+    {
+      "reference": "pq-evm-blueprints #6949 open",
+      "relationship": "Prepare exact frontier (size gate, proof order); disjoint entry point from priceSetKey budget frontier."
+    },
+    {
+      "reference": "pq-evm-blueprints #6779 open",
+      "relationship": "PrepareSetKey joint-budget read trace; this bundle is at priceSetKey level with exact payment shift in both pools."
+    },
+    {
+      "reference": "EthLib@ffee2219 EthLib/Execution/Proofs/Transactions/SetKey.lean",
+      "relationship": "Upstream storeKey/executeSetKey preservation, failure and payer theorems; no pricing frontier."
+    }
+  ],
+  "problem": "pq-evm-blueprints",
+  "provenance": {
+    "discovery_basis": "Volume mode candidate A: EIP-8141 priceSetKey frontier identified in the 2026-12-30 repin audit (K1); fresh dedup showed the success gas-sum claimed by open #6950, so the statement was pivoted to the unclaimed two-pool upward frontier with halt/install exactness.",
+    "sources": [
+      {
+        "authors": [
+          "EthLib contributors"
+        ],
+        "title": "Execution/Transactions/SetKey.lean priceSetKey/priceKeyWords/payKeyWord/keyWords",
+        "priority_evidence": "Pinned definitions and specification predate this work; the exact two-pool frontier classification is the claimed contribution.",
+        "reference": "https://github.com/ethereum/EthLib/tree/ffee2219818fbdc0d74e95989ac0fa97f3c796eb",
+        "relationship": "Pinned source defining the objects classified by this theorem; only the frontier statement and proof are claimed here."
+      },
+      {
+        "authors": [
+          "Ethereum EIP-8141 authors"
+        ],
+        "title": "EIP-8141 set-key operation",
+        "priority_evidence": "Pinned definitions and specification predate this work; the exact two-pool frontier classification is the claimed contribution.",
+        "reference": "https://github.com/ethereum/EIPs/blob/255a0b123e449404e1fa8c732cd14a5afda3ca2b/EIPS/eip-8141.md#set-key-operation",
+        "relationship": "Pinned source defining the objects classified by this theorem; only the frontier statement and proof are claimed here."
+      }
+    ],
+    "mode": "extension"
+  },
+  "research_direction": "EIP-8141 set-key pricing two-pool budget frontier: exact upward shift, halt prefix and install gate",
+  "schema_version": 3,
+  "title": "EthLib priceSetKey two-pool frontier exact (formal)"
+}
