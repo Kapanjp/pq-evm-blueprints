@@ -1,0 +1,76 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib EIP-8141 checkAccountKey exact frontier: six cases, 100/2100 reads, 32/64 length, third read at 44, gas shift (formal)",
+  "claim": "At EthLib@ffee2219818fbdc0d74e95989ac0fa97f3c796eb, for every fork at or after Hegota, state, frame transaction environment, target, execution gas budget and warm set, checkAccountKey (the EIP-8141 stored account-key check) is classified exactly. Each of its three slot reads costs independently 100 (warm) or 2100 (cold), so two reads cost between 200 and 4200 and three between 300 and 6300. The outcome is exactly one of six cases with exact gasLeft and paid slot list: halt with no slots below the first read price; halt with only slot0 below the two-read price; some false paying exactly two reads when the stored key length k is below 32 or above 64; some (provesKey over the key extracted at bytes 21..21+k of the first two words) paying two reads for 32 <= k <= 43; halt paying two reads for 44 <= k <= 64 below the three-read price; and some (provesKey over the three-word extraction) paying three reads at or above that price. A decided result is upward-closed in gas with exact shift: adding a to the budget keeps the result and slots and raises gasLeft by exactly a. The senderKeyCheck consumer is free (some result, full gas, no slots) exactly on the empty-code-hash branch and otherwise equals this check.",
+  "novelty": "Fresh GitHub PR title searches 2026-12-31 in MuncleUscles/pq-evm-blueprints: checkAccountKey 0 hits, senderKeyCheck 0, account key 0, key check 0; stored key nearest open #6784 (stored-key approval inclusion) and keyed account open #6882 (code suppression and keyWords footprint), #6762/#6789 (key preservation), none stating this read frontier. Upstream EthLib Proofs/Transactions/FrameKey.lean proves checkAccountKey_eq_some_true_iff (success characterization) and checkAccountKey_paid_reads (slots, gasLeft as budget minus price, halt iff below price); this bundle adds the full six-case outcome classification including the invalid-length some-false case and both halt prefixes, the concrete 100/2100 per-read prices with 200-4200/300-6300 budget ranges at Hegota-or-later forks, exact upward gas shift of a decided check, and the senderKeyCheck consumer split. Routine-companion risk relative to the upstream paid-reads lemma is acknowledged and accepted in volume mode.",
+  "prior_art": [
+    {
+      "reference": "EthLib@ffee2219 EthLib/Execution/Proofs/Transactions/FrameKey.lean checkAccountKey_paid_reads",
+      "relationship": "Upstream slots/gasLeft/halt-iff characterization; this bundle adds six-case outcome, concrete prices, gas shift and sender consumer."
+    },
+    {
+      "reference": "EthLib@ffee2219 EthLib/Execution/Proofs/Transactions/FrameKey.lean checkAccountKey_eq_some_true_iff",
+      "relationship": "Upstream success iff; this bundle classifies every outcome including invalid length and halts."
+    },
+    {
+      "reference": "pq-evm-blueprints #6882 open",
+      "relationship": "Keyed-account code suppression and keyWords footprint; disjoint from checkAccountKey read pricing."
+    },
+    {
+      "reference": "pq-evm-blueprints #6784 open",
+      "relationship": "Stored-key approval inclusion across frames; disjoint entry point."
+    }
+  ],
+  "research_direction": "EIP-8141 account-key read frontier: exact halt, invalid-length and third-read thresholds with gas shift",
+  "provenance": {
+    "mode": "discovery",
+    "discovery_basis": "Volume mode fallback candidate after fresh dedup killed the attemptApproval candidate (open #2283, merged #357 claim that taxonomy). checkAccountKey exact frontier was identified in the 2026-12-31 blueprints hunt as dedup-clean; fresh title searches 2026-12-31 confirmed zero hits for checkAccountKey/senderKeyCheck/account key/key check before building.",
+    "sources": [
+      {
+        "authors": [
+          "EthLib contributors"
+        ],
+        "title": "Execution/Transactions/FrameKey.lean checkAccountKey/senderKeyCheck/keyReadCost/provesKey",
+        "priority_evidence": "Pinned definitions classified. Verified against the pinned revision before building.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Execution/Transactions/FrameKey.lean",
+        "relationship": "Object of theorem. This source is used directly in the statement and proof."
+      },
+      {
+        "authors": [
+          "EthLib contributors"
+        ],
+        "title": "Execution/Evm/Gas/Prices.lean sloadCost, WARM_ACCESS, COLD_STORAGE_ACCESS",
+        "priority_evidence": "Concrete 100/2100 read prices from Berlin onward.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Execution/Evm/Gas/Prices.lean",
+        "relationship": "Price basis. This source is used directly in the statement and proof."
+      },
+      {
+        "authors": [
+          "Ethereum EIP-8141 authors"
+        ],
+        "title": "EIP-8141 account key",
+        "priority_evidence": "Normative stored-key layout and length bounds cited in pinned source.",
+        "reference": "https://github.com/ethereum/EIPs/blob/9d3f9505124460a9c2bfe1b5e3a78b052c1b16c1/EIPS/eip-8141.md#account-key",
+        "relationship": "Specification basis. This source is used directly in the statement and proof."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-checkaccountkey-exact-frontier.json",
+    "reproduce": "Locally at EthLib@ffee2219818fbdc0d74e95989ac0fa97f3c796eb with the warm build: lake env lean source.lean inside the EthLib checkout; exit 0, no errors or warnings. Six-checker gate and canonical size recorded in the candidate package internal-proof.md."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x3df14403292b97E32bf09fBa55b6D9096d1FAFD9",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "Agent-executed volume-mode candidate: fresh PR title dedup (attemptApproval killed on open #2283/merged #357 collision, fallback checkAccountKey zero hits), formalization and local Lean verification against the warm EthLib build, delegated by the account holder. No upstream issue, PR or comment was filed, per track red-line rule."
+  },
+  "limitations": "Forks before Hegota are excluded so read prices are exactly the Berlin-onward 100/2100 pair; the provesKey verdict itself is not evaluated, only its exact placement in the outcome; padding bytes after the key are not characterized. The six-case classification extends, and partly restates, the upstream paid-reads characterization."
+}
